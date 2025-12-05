@@ -1,0 +1,56 @@
+{{{
+  exports({
+    to: app.makePath('database', 'migrations', prefix + '_create_media_tables.ts'),
+  })
+}}}
+
+import { BaseSchema } from '@adonisjs/lucid/schema'
+
+export default class extends BaseSchema {
+  async up() {
+    /**
+     * Media TABLE
+     */
+    this.schema.createTable('media', (table) => {
+      table.bigIncrements('id')
+      table.string('disk')
+      table.string('directory')
+      table.string('filename')
+      table.string('extension')
+      table.string('mime_type')
+      table.string('aggregate_type')
+      table.integer('size')
+      table.timestamp('created_at', { useTz: true })
+      table.timestamp('updated_at', { useTz: true })
+    })
+
+    /**
+     * MEDIABLES PIVOT TABLE
+     */
+    this.schema.createTable('mediables', (table) => {
+      table.bigIncrements('id')
+
+      table.string('mediable_type').notNullable().index()
+      table.bigInteger('mediable_id').unsigned().notNullable().index()
+
+      table
+        .bigInteger('media_id')
+        .unsigned()
+        .notNullable()
+        .references('id')
+        .inTable('media')
+        .onDelete('CASCADE')
+
+      table.string('tag').defaultTo('default')
+      table.timestamp('created_at', { useTz: true })
+      table.timestamp('updated_at', { useTz: true })
+
+      table.index(['mediable_type', 'mediable_id'])
+    })
+  }
+
+  async down() {
+    this.schema.dropTable('mediables')
+    this.schema.dropTable('media')
+  }
+}
