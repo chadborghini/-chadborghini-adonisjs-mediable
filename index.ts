@@ -6,11 +6,8 @@
 | Export values from the package entrypoint as you see fit.
 |
 */
-import media from './src/models/media.js'
-import mediable from './src/models/mediable.js'
-
-export const Media = media
-export const Mediable = mediable
+export { default as Media } from './src/models/media.js'
+export { default as Mediable } from './src/models/mediable.js'
 
 export { configure } from './configure.js'
 export { stubsRoot } from './stubs/main.js'
